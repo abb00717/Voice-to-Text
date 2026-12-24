@@ -3,6 +3,7 @@ polish.py - Clean up a transcript with an LLM on OpenCode Go
 """
 
 import os
+import uuid
 
 import requests
 
@@ -30,7 +31,11 @@ def polish(text: str) -> str:
 
     response = requests.post(
         API_URL,
-        headers={"Authorization": f"Bearer {key}"},
+        headers={
+            "Authorization": f"Bearer {key}",
+            # OpenCode Go rejects requests without a session ID.
+            "x-opencode-session": str(uuid.uuid4()),
+        },
         json={
             "model": MODEL,
             "thinking": {"type": "disabled"},
