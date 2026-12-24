@@ -14,15 +14,24 @@ HALFWIDTH_TO_FULLWIDTH = {
 }
 
 
-# Punctuation inside an ASCII token, e.g. 3.14, 12:30, https://example.com, .env
-TOKEN_PUNCTUATION = r"(?:(?<=[A-Za-z0-9/\s])|^)[,.!?:]+(?=[A-Za-z0-9/\\])"
-PUNCTUATION = re.compile(rf"({TOKEN_PUNCTUATION})|[,.!?:]+")
+URL = r"https?://[!-~]*[A-Za-z0-9/]"
+THOUSANDS_SEPARATOR = r"(?<=\d),(?=\d{3}(?!\d))"
+# Dots and colons inside an ASCII token, e.g. 3.14, 12:30, Node.js, .env
+TOKEN_PUNCTUATION = r"(?:(?<=[A-Za-z0-9/\s])|^)[.:]+(?=[A-Za-z0-9/\\])"
+PUNCTUATION = re.compile(
+    rf"({URL}|{THOUSANDS_SEPARATOR}|{TOKEN_PUNCTUATION})|[,.!?:]+"
+)
 SENTENCE_END = re.compile(r"(?<=[.!?])(?=\s)|(?<=[。！？\n])")
 CJK = re.compile(r"[\u3400-\u9fff]")
 
 
 def convert_to_fullwidth(text: str) -> str:
-    """Convert half-width punctuation to full-width in sentences containing Chinese."""
+    """Convert half-width punctuation to full-width in Chinese text.
+
+    English sentences of two or more words keep their punctuation.
+    """
+    if not CJK.search(text):
+        return text
 
     def widen(match: re.Match) -> str:
         if match[1]:
@@ -30,7 +39,9 @@ def convert_to_fullwidth(text: str) -> str:
         return "".join(HALFWIDTH_TO_FULLWIDTH[char] for char in match[0])
 
     return "".join(
-        PUNCTUATION.sub(widen, sentence) if CJK.search(sentence) else sentence
+        PUNCTUATION.sub(widen, sentence)
+        if CJK.search(sentence) or len(sentence.split()) == 1
+        else sentence
         for sentence in SENTENCE_END.split(text)
     )
 
