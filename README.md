@@ -4,7 +4,7 @@
 
 ---
 
-A highly efficient voice-to-text tool based on the ChatGPT Web API, specifically designed for Linux (GNOME) environments. It enables a seamless "Record -> Transcribe -> Beautify -> Copy to Clipboard" workflow with a simple hotkey toggle.
+A highly efficient voice to text tool based on the ChatGPT Web API, specifically designed for Linux (GNOME) environments. It enables a seamless "Record -> Transcribe -> Beautify -> Copy to Clipboard" workflow with a simple hotkey toggle.
 
 ## Prerequisites
 
@@ -52,11 +52,3 @@ uv run src/main.py
 ### Recommended: Bind to GNOME Hotkey
 
 It is recommended to bind `uv run /path/to/Voice-To-Text/src/main.py` to a system shortcut (e.g., `Ctrl + Alt + T`) for the smoothest experience.
-
-## Project Structure
-
-- `src/main.py`: Main script for toggling recording states and orchestration.
-- `src/transcribe.py`: Handles communication with the ChatGPT API.
-- `src/beautify.py`: Logic for text beautification and punctuation correction.
-- `src/record.py`: Underlying recording implementation.
-- `output/`: Transcription results, plus the audio of recordings that failed.
