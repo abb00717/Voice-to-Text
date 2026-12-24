@@ -22,6 +22,12 @@ class ConvertTest(unittest.TestCase):
             "Hello, world. This is fine.": "Hello, world. This is fine.",
             "Hello, world. 你好,世界.": "Hello, world. 你好，世界。",
             "你好.\nHello, world.\n": "你好。\nHello, world.\n",
+            "他說 OK,then 走": "他說 OK，then 走",
+            "用Python,Java,還有Go": "用Python，Java，還有Go",
+            "看 https://example.com/a,b?c=1,謝謝": "看 https://example.com/a,b?c=1，謝謝",
+            "共 1,000,000 人": "共 1,000,000 人",
+            "OK. 我知道了.": "OK。 我知道了。",
+            "OK. Fine.": "OK. Fine.",
             "": "",
         }
         for text, expected in cases.items():
