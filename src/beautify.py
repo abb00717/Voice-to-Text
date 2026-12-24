@@ -2,6 +2,7 @@
 beautify.py - Turn the half-width punctuation into full-width punctuation
 """
 
+import re
 import sys
 
 HALFWIDTH_TO_FULLWIDTH = {
@@ -13,15 +14,25 @@ HALFWIDTH_TO_FULLWIDTH = {
 }
 
 
+# Punctuation inside an ASCII token, e.g. 3.14, 12:30, https://example.com, .env
+TOKEN_PUNCTUATION = r"(?:(?<=[A-Za-z0-9/\s])|^)[,.!?:]+(?=[A-Za-z0-9/\\])"
+PUNCTUATION = re.compile(rf"({TOKEN_PUNCTUATION})|[,.!?:]+")
+SENTENCE_END = re.compile(r"(?<=[.!?])(?=\s)|(?<=[。！？\n])")
+CJK = re.compile(r"[\u3400-\u9fff]")
+
+
 def convert_to_fullwidth(text: str) -> str:
-    """Convert half-width punctuation to full-width punctuation"""
-    result = []
-    for char in text:
-        if char in HALFWIDTH_TO_FULLWIDTH:
-            result.append(HALFWIDTH_TO_FULLWIDTH[char])
-        else:
-            result.append(char)
-    return "".join(result)
+    """Convert half-width punctuation to full-width in sentences containing Chinese."""
+
+    def widen(match: re.Match) -> str:
+        if match[1]:
+            return match[0]
+        return "".join(HALFWIDTH_TO_FULLWIDTH[char] for char in match[0])
+
+    return "".join(
+        PUNCTUATION.sub(widen, sentence) if CJK.search(sentence) else sentence
+        for sentence in SENTENCE_END.split(text)
+    )
 
 
 def beautify_file(input_path: str, output_path: str | None = None) -> str:
