@@ -5,7 +5,7 @@ main.py - GNOME hotkey toggle for voice-to-text.
 Usage:
     Bind this script to a GNOME keyboard shortcut.
     Press the shortcut once to START recording.
-    Press it again to STOP recording, transcribe, beautify, and copy to clipboard.
+    Press it again to STOP recording, transcribe, polish, beautify, and copy to clipboard.
 
 Toggle mechanism:
     - Uses a lock file ($XDG_RUNTIME_DIR/audio-to-text.pid) to track state.
@@ -32,6 +32,7 @@ LOCK_FILE = os.path.join(
 STAMP = datetime.now().isoformat()
 RECORDING_PATH = os.path.join(OUTPUT_DIR, f"{STAMP}.wav")
 OUTPUT_PATH = os.path.join(OUTPUT_DIR, f"{STAMP}.txt")
+RAW_PATH = os.path.join(OUTPUT_DIR, f"{STAMP}.raw.txt")
 
 
 def notify(message: str, urgency: str = "normal") -> None:
@@ -88,7 +89,8 @@ def is_process_alive(pid: int) -> bool:
 
 
 def run_pipeline() -> None:
-    """transcribe -> beautify -> copy pipeline."""
+    """transcribe -> polish (if a key is set) -> beautify -> copy pipeline."""
+    import polish
     from beautify import beautify_file
     from transcribe import transcribe
 
@@ -110,6 +112,18 @@ def run_pipeline() -> None:
     # Write raw transcription
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(text)
+
+    # Polish
+    if os.path.exists(polish.KEY_FILE):
+        try:
+            polished = polish.polish(text)
+        except Exception as e:
+            notify(f"Polishing failed, using the raw transcript: {e}")
+        else:
+            # The model may change the meaning, so the original stays recoverable.
+            os.rename(OUTPUT_PATH, RAW_PATH)
+            with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+                f.write(polished)
 
     # Beautify
     beautified = beautify_file(OUTPUT_PATH)

@@ -1,5 +1,6 @@
 .request-header.txt
 .request-header.txt.tmp
+.opencode-key
 output/
 __pycache__
 .venv
