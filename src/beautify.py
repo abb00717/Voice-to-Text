@@ -2,7 +2,6 @@
 beautify.py - Turn the half-width punctuation into full-width punctuation
 """
 
-import os
 import sys
 
 HALFWIDTH_TO_FULLWIDTH = {
@@ -48,6 +47,8 @@ def beautify_file(input_path: str, output_path: str | None = None) -> str:
 
 
 def main():
+    from main import copy_text
+
     if len(sys.argv) < 2:
         print("Usage: python beautify.py <input file> [output file]")
         print("  If no output file is specified, the original file will be overwritten.")
@@ -60,7 +61,7 @@ def main():
 
     dest = output_path if output_path else input_path
     print(f"Done, the result is written to: {dest}")
-    os.system(f"echo {result} | wl-copy")
+    copy_text(result)
 
 
 if __name__ == "__main__":
