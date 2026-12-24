@@ -4,7 +4,7 @@
 
 ---
 
-A highly efficient voice to text tool based on the ChatGPT Web API, specifically designed for Linux (GNOME) environments. It enables a seamless "Record -> Transcribe -> Beautify -> Copy to Clipboard" workflow with a simple hotkey toggle.
+A highly efficient voice to text tool based on the ChatGPT Web API, specifically designed for Linux (GNOME) environments. It enables a seamless "Record -> Transcribe -> Polish (optional) -> Beautify -> Copy to Clipboard" workflow with a simple hotkey toggle.
 
 ## Prerequisites
 
@@ -36,6 +36,16 @@ To call the ChatGPT transcription API, you need to manually capture the Request 
 uv sync
 ```
 
+### 4. Polish Transcripts with an LLM (Optional)
+
+With an [OpenCode Go](https://opencode.ai/docs/go/) API key, `deepseek-v4.1-flash` removes filler words and fixes misheard words before the text is copied. Every transcript is then sent to OpenCode.
+
+1. In the OpenCode settings, open **Privacy** and select **Global** under Regions. The model is not available in the default regions.
+2. Save the API key as `.opencode-key` in the project root.
+3. Run `chmod 600 .opencode-key`.
+
+Delete `.opencode-key` to turn polishing off.
+
 ## Usage
 
 ### Run Directly
@@ -46,8 +56,8 @@ uv run src/main.py
 
 - **First Run**: Starts recording; a notification will appear.
 - **Second Run**: Stops recording; the system begins transcription and beautification.
-- **Completion**: The result is automatically saved to `output/<timestamp>.txt` and copied to your clipboard.
-- **Failure**: The audio stays at `output/<timestamp>.wav`. Run `uv run src/transcribe.py output/<timestamp>.wav` to try again and print the text. An expired token is refreshed automatically with the session cookie. If the notification says the login expired, capture the headers again first.
+- **Completion**: The result is automatically saved to `output/<timestamp>.txt` and copied to your clipboard. If it was polished, the original transcript is kept at `output/<timestamp>.raw.txt`.
+- **Failure**: The audio stays at `output/<timestamp>.wav`. Run `uv run src/transcribe.py output/<timestamp>.wav` to try again and print the text. An expired token is refreshed automatically with the session cookie. If the notification says the login expired, capture the headers again first. If only polishing fails, a notification says why and the unpolished transcript is used.
 
 ### Recommended: Bind to GNOME Hotkey
 
