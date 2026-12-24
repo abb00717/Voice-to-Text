@@ -24,6 +24,7 @@ To call the ChatGPT transcription API, you need to manually capture the Request 
 3. Record a short voice command on the page to trigger the `transcribe` API.
 4. Find the `transcribe` request and copy its **Request Headers** (excluding headers starting with `:`).
 5. Create a file named `.request-header.txt` in the project root. You can use the provided template as a reference, ensuring it includes required fields like `Authorization` and `Cookie`.
+6. Run `chmod 600 .request-header.txt`. The file holds your login token, so other accounts should not be able to read it.
 
 ### 3. Install Python Dependencies
 
@@ -41,11 +42,12 @@ uv run src/main.py
 
 - **First Run**: Starts recording; a notification will appear.
 - **Second Run**: Stops recording; the system begins transcription and beautification.
-- **Completion**: The result is automatically saved to `output/output.txt` and copied to your clipboard.
+- **Completion**: The result is automatically saved to `output/<timestamp>.txt` and copied to your clipboard.
+- **Failure**: The audio stays at `output/<timestamp>.wav`. Run `uv run src/transcribe.py output/<timestamp>.wav` to try again and print the text. If the token has expired, capture the headers again first.
 
 ### Recommended: Bind to GNOME Hotkey
 
-It is recommended to bind `uv run /path/to/Audio-To-Text/src/main.py` to a system shortcut (e.g., `Ctrl + Alt + T`) for the smootmost experience.
+It is recommended to bind `uv run /path/to/Voice-To-Text/src/main.py` to a system shortcut (e.g., `Ctrl + Alt + T`) for the smoothest experience.
 
 ## Project Structure
 
@@ -53,4 +55,4 @@ It is recommended to bind `uv run /path/to/Audio-To-Text/src/main.py` to a syste
 - `src/transcribe.py`: Handles communication with the ChatGPT API.
 - `src/beautify.py`: Logic for text beautification and punctuation correction.
 - `src/record.py`: Underlying recording implementation.
-- `output/`: Directory for temporary audio files and final transcription results.
+- `output/`: Transcription results, plus the audio of recordings that failed.
