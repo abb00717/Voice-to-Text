@@ -47,7 +47,7 @@ uv run src/main.py
 - **First Run**: Starts recording; a notification will appear.
 - **Second Run**: Stops recording; the system begins transcription and beautification.
 - **Completion**: The result is automatically saved to `output/<timestamp>.txt` and copied to your clipboard.
-- **Failure**: The audio stays at `output/<timestamp>.wav`. Run `uv run src/transcribe.py output/<timestamp>.wav` to try again and print the text. If the token has expired, capture the headers again first.
+- **Failure**: The audio stays at `output/<timestamp>.wav`. Run `uv run src/transcribe.py output/<timestamp>.wav` to try again and print the text. An expired token is refreshed automatically with the session cookie. If the notification says the login expired, capture the headers again first.
 
 ### Recommended: Bind to GNOME Hotkey
 

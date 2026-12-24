@@ -1,4 +1,5 @@
 .request-header.txt
+.request-header.txt.tmp
 output/
 __pycache__
 .venv
