@@ -43,7 +43,7 @@ uv run src/main.py
 - **第一次執行**：開始錄音，畫面會顯示通知。
 - **第二次執行**：結束錄音，系統會開始執行轉錄與美化。
 - **處理完成**：結果會自動儲存至 `output/<時間戳>.txt` 並複製到你的剪貼簿。
-- **轉錄失敗**：錄音會留在 `output/<時間戳>.wav`。執行 `uv run src/transcribe.py output/<時間戳>.wav` 可以重試並印出文字。如果是 token 過期，要先重新擷取 Headers。
+- **轉錄失敗**：錄音會留在 `output/<時間戳>.wav`。執行 `uv run src/transcribe.py output/<時間戳>.wav` 可以重試並印出文字。Token 過期時會用 session cookie 自動更新。如果通知顯示 Login expired，要先重新擷取 Headers。
 
 ### 推薦：綁定 GNOME 快捷鍵
 
