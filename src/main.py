@@ -8,7 +8,7 @@ Usage:
     Press it again to STOP recording, transcribe, beautify, and copy to clipboard.
 
 Toggle mechanism:
-    - Uses a lock file (/tmp/audio-to-text.pid) to track state.
+    - Uses a lock file ($XDG_RUNTIME_DIR/audio-to-text.pid) to track state.
     - First invocation:  start recording, write PID.
     - Second invocation: send SIGUSR1, exit.
     - Runs the full pipeline, then cleans up.
@@ -18,15 +18,17 @@ import os
 import signal
 import subprocess
 import sys
-import tempfile
 import threading
 from datetime import datetime
 
 # Resolve paths relative to this script's directory
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
-LOCK_FILE = os.path.join(tempfile.gettempdir(), "audio-to-text.pid")
 OUTPUT_DIR = os.path.join(PROJECT_ROOT, "output")
+# The PID gets signalled, so other accounts must not be able to write this file.
+LOCK_FILE = os.path.join(
+    os.environ.get("XDG_RUNTIME_DIR") or OUTPUT_DIR, "audio-to-text.pid"
+)
 STAMP = datetime.now().isoformat()
 RECORDING_PATH = os.path.join(OUTPUT_DIR, f"{STAMP}.wav")
 OUTPUT_PATH = os.path.join(OUTPUT_DIR, f"{STAMP}.txt")
@@ -128,12 +130,11 @@ def start_recording() -> None:
 
     signal.signal(signal.SIGUSR1, on_stop_signal)
 
-    # Write lock file with our PID
-    create_lock(os.getpid())
-    notify("Recording...")
-
     try:
         os.makedirs(OUTPUT_DIR, exist_ok=True)
+        # Write lock file with our PID
+        create_lock(os.getpid())
+        notify("Recording...")
         record(RECORDING_PATH, stop_event)
         run_pipeline()
     except Exception as e:
