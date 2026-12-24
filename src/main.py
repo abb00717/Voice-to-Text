@@ -26,8 +26,10 @@ from datetime import datetime
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
 LOCK_FILE = os.path.join(tempfile.gettempdir(), "audio-to-text.pid")
-RECORDING_PATH = os.path.join(PROJECT_ROOT, "output/recording.wav")
-OUTPUT_PATH = os.path.join(PROJECT_ROOT, "output/output.txt")
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "output")
+STAMP = datetime.now().isoformat()
+RECORDING_PATH = os.path.join(OUTPUT_DIR, f"{STAMP}.wav")
+OUTPUT_PATH = os.path.join(OUTPUT_DIR, f"{STAMP}.txt")
 
 
 def notify(message: str, urgency: str = "normal") -> None:
@@ -84,7 +86,7 @@ def is_process_alive(pid: int) -> bool:
 
 
 def run_pipeline() -> None:
-    """transcribe -> beautify -> paste pipeline."""
+    """transcribe -> beautify -> copy pipeline."""
     from beautify import beautify_file
     from transcribe import transcribe
 
@@ -92,7 +94,10 @@ def run_pipeline() -> None:
     result = transcribe(RECORDING_PATH)
 
     if "error" in result:
-        notify(f"Transcription failed: {result['error']}", urgency="critical")
+        notify(
+            f"Transcription failed: {result['error']}\nAudio kept: {RECORDING_PATH}",
+            urgency="critical",
+        )
         return
 
     text = result.get("text", "")
@@ -107,8 +112,8 @@ def run_pipeline() -> None:
     # Beautify
     beautified = beautify_file(OUTPUT_PATH)
 
-    # Paste at cursor
     copy_text(beautified)
+    os.remove(RECORDING_PATH)
     notify("Done!")
 
 
@@ -128,6 +133,7 @@ def start_recording() -> None:
     notify("Recording...")
 
     try:
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
         record(RECORDING_PATH, stop_event)
         run_pipeline()
     except Exception as e:
@@ -153,10 +159,6 @@ def stop_recording() -> None:
 
 def main() -> None:
     pid = read_lock()
-    global OUTPUT_PATH
-    OUTPUT_PATH = os.path.join(
-        PROJECT_ROOT, f"output/{datetime.isoformat(datetime.today())}.txt"
-    )
 
     if pid is not None and is_process_alive(pid):
         # If lock file exists, it means the program is running in start mode.
