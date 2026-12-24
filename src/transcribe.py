@@ -85,6 +85,9 @@ def transcribe_api(audio_path: str, max_retries: int = 5) -> dict:
             if response.status_code == 200:
                 return response.json()
 
+            if response.status_code == 401:
+                return {"error": "Token expired, update .request-header.txt"}
+
             print(f"API error ({response.status_code}): {response.text}")
         except Exception as e:
             print(f"API request failed: {e}")
